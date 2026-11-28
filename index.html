@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avícola Brengui</title>
+<meta name="theme-color" content="#e8742a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brengui">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  html,body{margin:0;height:100%;background:#fff;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f6f4f1}
+  /* Pantalla de carga */
+  #splash{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#fff;transition:opacity .45s ease, visibility .45s}
+  #splash.fuera{opacity:0;visibility:hidden}
+  #splash img{width:170px;height:170px;border-radius:50%;animation:entra .7s cubic-bezier(.2,.9,.3,1.3) both, late 1.6s .8s ease-in-out infinite}
+  #splash h1{margin:18px 0 4px;font-size:24px;color:#c95e1c;letter-spacing:.3px;animation:sube .6s .25s both}
+  #splash p{margin:0;color:#8a7f75;font-size:14px;animation:sube .6s .4s both}
+  .barra{width:140px;height:4px;border-radius:4px;background:#f3e2d6;margin-top:26px;overflow:hidden;animation:sube .6s .5s both}
+  .barra::after{content:"";display:block;width:40%;height:100%;border-radius:4px;background:#e8742a;animation:corre 1.1s ease-in-out infinite}
+  #error{display:none;margin-top:22px;text-align:center;color:#8a7f75;font-size:14px;padding:0 30px}
+  #error button{margin-top:12px;border:0;background:#e8742a;color:#fff;font-size:16px;font-weight:600;padding:12px 22px;border-radius:10px}
+  @keyframes entra{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes late{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  @keyframes sube{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes corre{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="icon-512.png" alt="Avícola Brengui">
+  <h1>Avícola Brengui</h1>
+  <p>Cargando tu sistema…</p>
+  <div class="barra"></div>
+  <div id="error">Está tardando más de lo normal.<br>Revisa tu internet.<br><button onclick="location.reload()">Reintentar</button></div>
+</div>
+<iframe id="app" title="Avícola Brengui" allow="clipboard-write"></iframe>
+<script>
+  // URL de la app (Apps Script). Si se publica otra, solo se cambia aquí.
+  const APP_URL = 'https://script.google.com/macros/s/AKfycby7i2pHu3dbtcuWziZ72sfy7aGG49YM0dYMrpczbP3pRAmBTdGh1nrJ9EYhmglhpJZtEA/exec';
+  const MIN_MS = 1400;          // la pantalla de carga se ve al menos esto
+  const inicio = Date.now();
+  const frame = document.getElementById('app');
+  let listo = false;
+
+  frame.addEventListener('load', () => {
+    if (listo) return; listo = true;
+    // Apps Script tarda un poco más en pintar el contenido interno
+    setTimeout(() => document.getElementById('splash').classList.add('fuera'),
+      Math.max(0, MIN_MS - (Date.now() - inicio)) + 900);
+  });
+  setTimeout(() => { if (!listo) document.getElementById('error').style.display = 'block'; }, 20000);
+  frame.src = APP_URL;
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
